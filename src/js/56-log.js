@@ -32,6 +32,7 @@
     const ui = WS.ui || {};
     if (ui._runner) { const d = ui._runner.plan && ui._runner.plan.def; return d ? d.lane : 'harmony'; }
     if (ui._earActive) return 'ear';
+    if (ui._readingActive || ui.current === 'reading') return 'reading';
     if (ui.current === 'metronome' || (WS.metro && WS.metro.running)) return 'metronome';
     if (ui.current === 'play') return 'free';
     if (ui.current === 'ear') return 'ear';
@@ -113,6 +114,11 @@
       const bpms = [...new Set(mt.map((d) => d.bpm))];
       parts.push(`Metronome ${LG.fmtMin(secs / 60)} at ♩ ${bpms.slice(0, 3).join(', ')} (${mt[mt.length - 1].pattern})`);
     }
+    const rd = did.filter((d) => d.t === 'read');
+    const tests = rd.filter((d) => d.mode === 'test');
+    if (tests.length) parts.push(`Reading Test: ${tests.map((d) => d.score).join(', ')}`);
+    const prac = rd.filter((d) => d.mode === 'practice');
+    if (prac.length) parts.push(`Reading practice: ${prac.reduce((a, d) => a + d.passed, 0)} of ${prac.reduce((a, d) => a + d.n, 0)} excerpts passed`);
     const rc = did.filter((d) => d.t === 'rec');
     if (rc.length) parts.push(`${rc.length} recording${rc.length > 1 ? 's' : ''}`);
     return parts.join(' · ');
@@ -177,6 +183,7 @@
   WS.bus.on('ear', (d) => LG.note({ t: 'ear', gid: d.gid, li: d.li, score: d.score }));
   WS.bus.on('metro', (d) => { if (d.running === false && d.secs > 20 && d.cfg) LG.note({ t: 'metro', secs: d.secs, bpm: d.bpm, pattern: WS.metro.patternLabel(d.cfg.seq) }); });
   WS.bus.on('record', () => LG.note({ t: 'rec' }));
+  WS.bus.on('reading', (d) => LG.note({ t: 'read', mode: d.mode, score: d.score, n: d.n, passed: d.passed, idx: d.idx }));
 
   /* Save a log entry. Logging sight-reading or the score piece also ticks them on Tonight. */
   LG.add = (e) => {

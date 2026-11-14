@@ -22,6 +22,8 @@ FONTS = [
     ("Kalam", 700, "normal", "kalam-latin-700-normal.woff2"),
     ("Atkinson Hyperlegible", 400, "normal", "atkinson-hyperlegible-latin-400-normal.woff2"),
     ("Atkinson Hyperlegible", 700, "normal", "atkinson-hyperlegible-latin-700-normal.woff2"),
+    # Bravura (SIL OFL 1.1), subset to the music glyphs the Reading Test engraves with
+    ("Bravura", 400, "normal", "bravura-subset.woff2"),
 ]
 
 

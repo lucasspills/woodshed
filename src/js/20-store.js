@@ -58,6 +58,11 @@
           layerA: 'salamander',
           layerB: 'pad',
           layerMix: 0.35,                // 0 = all A, 1 = all B
+          readAlong: true,               // Reading: play the right notes along with you
+          readAlongVol: 0.35,            // Reading: play-along level (under your own playing)
+          readMetroVol: 0.7,             // Reading: metronome level
+          readTempo: 1,                  // Reading practice: tempo scale
+          readHands: 'rotate',           // Reading practice: rotate | rh | lh | both
         },
         xp: 0,
         days: {},

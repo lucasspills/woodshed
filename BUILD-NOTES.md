@@ -2,7 +2,7 @@
 
 Woodshed is Lucas's piano practice app: the Piano Roadmap turned into a daily, graded, gamified plan. This file is the hand-off between build sessions. **The source of truth is the GitHub repo `lucasspills/woodshed`**; the app is live at https://lucasspills.github.io/woodshed/ (GitHub Pages, deployed from the root of `main`).
 
-- Current version: **0.5.0**, built 11 Nov 2026
+- Current version: **0.6.0**, built 14 Nov 2026
 - Spec: https://claude.ai/artifact/TkvLt3HvgLwMvznjeEUFAz
 - Research report: https://claude.ai/artifact/JzywSTrUWhy72GXMzHQSEA
 - Roadmap with Drill Library: https://claude.ai/artifact/Jzs5ehfYj11s1ZMvP1yaB6
@@ -11,7 +11,7 @@ Woodshed is Lucas's piano practice app: the Piano Roadmap turned into a daily, g
 
 1. Attach the repo (`lucasspills/woodshed`) and clone it.
 2. Make the change in `src/` (and `tools/` for sounds), add tests.
-3. `python3 build.py && python3 tests/logic.py && python3 tests/smoke.py && python3 tests/play.py && python3 tests/features.py && python3 tests/v05.py`, and look at the screenshots in `tests/shots/`.
+3. `python3 build.py && python3 tests/logic.py && python3 tests/smoke.py && python3 tests/play.py && python3 tests/features.py && python3 tests/v05.py && python3 tests/v06.py`, and look at the screenshots in `tests/shots/`.
 4. Commit and push to `main`. Pages redeploys in a minute or two; the app picks up the new version the next time it's opened online.
 5. Update this file (also kept in the claude.ai project as `claude/woodshed-build-notes.md`).
 
@@ -65,6 +65,16 @@ Tests serve the repo root over a local web server (`tests/serve.py`) and open `i
 
 **Chord Runner 0.5.** Every chord can show on a staff (`12-notation.js`: SVG staff, spelled notes, accidentals in columns, ledger lines; triads and sevenths in root position in the treble clef from C4, shells in the bass clef from E2). View setting `settings.crView`: `both` (default) / `staff` (names hidden: crates show ♪, sub-line says "Any voicing counts") / `names`. Cycle it with V or the HUD button. Scoring: 100 a chord, 150 if perfect, times a multiplier that grows every 4 in a row (max 4×). Live score in the HUD, gold once it passes your best; perfect hits flash the screen and throw sparkles; best score per level is saved in `L.state(id).bestScore`, and the summary calls out a new best.
 
+**Reading (0.6).** Woodshed's own sight-reading trainer, built to replace Piano Marvel for Lucas (spec: `docs/reading-test.md`). Route `#reading`, in the rail after Roadmap.
+- **Generator** (`47-reading.js`): 25 steps (levels 1–5 × 5 steps, scores 100–599, labels 1.1–5.5) in `R.LEVELS`, each adding one feature (positions, keys, rhythms, hands together styles: alt/held/fifths/broken/walk/waltz/alberti/triads/arpeggio/walk2, shifts, ties, chromatic notes, ledger lines, dyads, chords, 6/8). Melodies walk five-finger positions over a I…V–I harmony, chord tones on strong beats, always reaching the tonic by step; hands never share or cross a key. Seeded (`WS.rng`).
+- **Engraver** (`13-engrave.js`): grand staff in black on white with a Bravura subset (`src/fonts/bravura-subset.woff2`, SIL OFL): brace, clefs, key and time signatures, beams per beat (16th sub-beams), flags, dots, rests, ties across lines, ledger lines, accidentals per bar, seconds in chords, tempo mark. Systems stack like a printed page (4 bars a line; 3 for 6-bar excerpts; 2 on a phone, drawn larger). Returns a beat→x map for the cursor and `markResult` (green/amber/red heads, red x-heads for wrong notes, "stopped" marks).
+- **Grading:** continuity 40% (a stop = >1.5 beats of silence where notes were due), pitch 35% (matched minus half per extra), rhythm 25% (full within 10% of a beat/60 ms, half within 25%/120 ms). Pass = 80% and no stops. Notes matched by pitch within −0.5…+0.6 beat on the audio clock minus calibration.
+- **Test:** start Beginner / From my level (last − 60) / Intermediate; pass → +1 step, fail → strike, 3 strikes end; score = highest step passed + up to 19 for the next. Rotates RH, LH, both. **Practice:** starts at last score − 40; 3 passes up, any fail down; hands and tempo (70–120%) choosable; leans toward weak spots (`state.reading.items`: note per staff position, hand, interval, shift, rhythm, chords, accidentals).
+- **Run screen** (`76-reading.js`): 20 s preview (Space, Enter or a pedal tap starts it), one-bar count-in, cursor, the page scrolls so the current line is on top with the next under it. Metronome always on with its own slider; play-along of the right notes (Salamander via `Sampler.schedule`, own gain into the output bus) with an on/off toggle and its own slider. Marks only after the take. Esc ends (a test with excerpts done still scores).
+- **Around it:** score history chart with SASR scores entered by hand, weak spots list, level list. XP per pass, +25 a test, +60 new best; a finished test or 5 practice excerpts ticks tonight's sight-reading; 9 Reading trophies; practice time logged as sight-reading with a session summary line. State: `state.reading` (`tests`, `sasr`, `items`, `excerpts`, `passed`, `perfect`, `practice.idx`, `best`, `days`). Settings `readAlong`, `readAlongVol`, `readMetroVol`, `readTempo`, `readHands`.
+- Debug: `WS.debug.readPlay({miss, wrong, offsetMs, stopFrom, stopBeats})`, `WS.debug.readTempo`.
+- Calibration: Lucas's first SASR was 196 (14 Nov). Compare his entered SASR scores with Woodshed's; re-tune tempos/steps if they drift by ~50 for two weeks.
+
 **Practice log, Stats, insights (0.4, made automatic in 0.5).** 0.5 has no manual timer. The first note opens a session and 10 quiet minutes close it (`LG.GAP_END`); gaps over 3 minutes don't count as time, and sessions under 2 minutes aren't kept. Time is filed by area from the screen you're on (`areaMs`), and what you did is collected in `did` (Chord Runner rounds, ear rounds, metronome runs, recordings). `LG.describe` turns that into the summary line. A closed session with 2+ minutes of unlabeled free play sets `ask` and shows a one-tap card (sight-reading, score piece, both, improv, songs by ear, old songs, just playing). The answer relabels the minutes, and reading or score answers tick Tonight. The card waits until a game closes, and it comes back on the next launch if it was never answered. "Done for now" on the session card closes a session right away. Manual logging stays for practice away from the app.
 
 **Original 0.4 log notes:** `56-log.js`. Every note played counts as practice time if the gap is under 20 s, filed by area from the current screen (`state.activity[day] = {sec, notes, areas, hours}`); playback is ignored. Session timer (rail pill, pause, finish → form) and manual logging (`state.log`: minutes, areas, piece, tempo, 1–5 rating, notes). Logging sight-reading or score piece ticks them on Tonight. Day minutes = max(logged, tracked, Chord Runner minutes). Stats screen (route `#stats`, `#progress` aliases to it): six headline numbers, insights, minutes per day (14 days), time by area (30 days), the log (click to edit), tempo progress per Chord Runner level, ear accuracy by degree and quality, metronome timing history, then the old Progress panels under "Chord Runner". `LG.insights()` is a rule list: week vs last week, weekly goal, neglected lane, weakest quality and roots, tempo gains, weakest scale degree, time of day, score-piece gap, ratings, timing tendency, roadmap progress.
@@ -93,6 +103,7 @@ src/index.html        page shell (<!--STYLE--> and <!--SCRIPT--> filled by build
 src/styles.css        all styles
 src/js/00-core.js     namespace WS, DOM helpers, event bus, dates
 src/js/10-theory.js   spelling, chord qualities, shells, matching, naming
+src/js/13-engrave.js   Reading Test engraving: grand staff, beams, cursor map, result marks
 src/js/20-store.js    IndexedDB state, export/import
 src/js/30-audio.js    AudioContext, heard-time clock, metronome, sfx, fallback synth, note routing
 src/js/35-sampler.js  shared output (rooms, clipper) and the sampled-instrument engine
@@ -101,6 +112,7 @@ src/js/37-sounds.js   instrument catalog, memory budget, WS.piano, the Play rig
 src/js/38-metronome.js the metronome engine, presets, timing check
 src/js/40-input.js    Web MIDI + computer keys -> noteon/noteoff/pedal
 src/js/45-roadmap.js  the Piano Roadmap and Drill Library as data, schedule, status
+src/js/47-reading.js  Reading Test: levels, excerpt generator, grading, test, practice, weak spots
 src/js/50-levels.js   levels, prompts, staircase, stars, XP
 src/js/55-progress.js core days, weekly goal, streak, ranks, tonight's plan
 src/js/56-log.js      activity tracking, session timer, practice log, stats and insights
@@ -110,14 +122,16 @@ src/js/60-runner.js   Chord Runner engine and drawing
 src/js/65-ear.js      ear games: question makers, playback, grading, XP
 src/js/70-ui.js       Tonight, Games, Play, Progress panels, Keyboard, Settings, level sheet, game overlay
 src/js/75-views.js    Roadmap, Metronome, Stats, Ear, Trophies, session timer, recordings panel
+src/js/76-reading.js  Reading screen and the test/practice run
 src/js/90-main.js     boot, routing, service worker, debug hooks
-src/fonts/            Kalam 700, Atkinson Hyperlegible 400/700 (OFL 1.1)
+src/fonts/            Kalam 700, Atkinson Hyperlegible 400/700, Bravura subset (all OFL 1.1)
+docs/reading-test.md  Reading Test spec
 sounds/<id>/          <root>-<band>.webm + zones.json per instrument
 icons/                app icons
 tools/make_sounds.py  downloads sources (danigb/samples on GitHub, npm) into .cache/ and builds sounds/
 tools/make_icons.py   renders icons/ with headless Chromium
 tests/                logic.py (in-page logic), smoke.py (end to end), play.py (sounds, split, layer, rooms, offline),
-                      features.py (roadmap, metronome, log, ear games, recordings, trophies, phone width)
+                      features.py (roadmap, metronome, log, ear games, recordings, trophies, phone width), v05.py, v06.py (Reading)
 ```
 
 ## Next builds
@@ -127,7 +141,7 @@ tests/                logic.py (in-page logic), smoke.py (end to end), play.py (
 0c. **Song player, Synthesia-style (Lucas's idea, 11 Nov).** Import .mid files (the format Synthesia uses; people share them on MuseScore and MIDI sites). Falling notes or a staff view; scrub to anywhere, rewind, fast-forward, speed control, loop a section, a wait-for-me mode. Could feed the ear game and Score Quest.
 
 1. **Improv Coach ("Idea of the Day").** Pick a progression and key; backing loop (bass plus soft chords, can use the Bass and Rhodes/pad sounds) at a chosen tempo; chord names and numbers as they go by; one challenge, checked over MIDI, with XP. Progression bank: 1-5-6-4, 6-4-1-5, 1-6-4-5, 1-4-5, major 2-5-1 and 2-5-1-6, minor 2-5-1, minor walk-down 1–♭7–♭6–5, songs he's learning (Stand By Me, Let It Be, Für Elise). Challenges: borrowed iv / ♭VI / ♭VII, raised 7th over V in minor, sus4 resolving to 3, approach notes, around the circle of fifths, voice-leading score, call-and-response. Settings: key, tempo, progression, difficulty, "surprise me". Coach idea: log the moves he falls back on in free play and pick ones he rarely uses.
-2. **Note Rain + generated sight-reading** (research report §3). Fills the Reading lane, which is still a placeholder.
+2. **Reading Test next steps:** Lucas plays levels 1–5 and reports what feels off; then levels 6–8, a look-ahead fade mode (research §3), and checking Woodshed scores against his SASR entries.
 3. **Score Quest:** sheet music import (MusicXML; PDFs converted via Audiveris or MuseScore), follow-along that marks wrong notes and timing slips, chunking with per-chunk tempo, loop a passage slower, chord names over bars, Prepare and Assess modes. "Put in any sheet music PDF" is very important to Lucas.
 4. **Pieces library:** each piece with background, what you should be able to do first, what you'll get from learning it, difficulty; public domain only (Satie, Debussy, Chopin, Bach…). Ties into Score Quest.
 5. **Theory articles:** short lessons (intervals, qualities, voicings, borrowed chords, voice leading, reading tricks), each linking to the drill that practises it.
@@ -147,9 +161,11 @@ Metronome follow-up: ask Lucas which Tempo features he uses most and fill any ga
 - The Kawai's soft layer is boosted about 21 dB to match (the VCSL recordings are quiet), so it may carry a little hiss.
 - Sound levels were matched by measurement, not by ear; trims are easy to adjust in the catalog.
 - Computer-keys mode can drop the third or fourth key of a chord on laptop keyboards.
-- The Reading and Ear lanes are placeholders.
+- The Ear lane is a placeholder. Reading Test levels stop at 5 (score 599).
 
 ## Changelog
+
+- **0.6.0 (14 Nov 2026):** Reading: an adaptive sight-reading test on a 100–1900 scale (levels 1–5 built) and a practice mode, on generated excerpts engraved as real black-on-white sheet music with a moving cursor, line-by-line scrolling, metronome and an optional play-along with its own volume. Marks after each take, score history with SASR comparison, weak spots, trophies.
 
 - **0.5.0 (11 Nov 2026):** Chord Runner shows every chord on a staff, with a staff-only mode that hides the names (V toggles), plus score, multiplier, best score, and flash and sparkles on hits. The practice log is fully automatic: sessions open and close themselves and collect what you did, and a one-tap question labels free play.
 

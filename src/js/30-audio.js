@@ -63,7 +63,7 @@
   };
 
   /* Woodblock-style click */
-  A.click = function (t, accent) {
+  A.click = function (t, accent, dest) {
     const c = this.ctx;
     const o = c.createOscillator();
     const g = c.createGain();
@@ -77,7 +77,7 @@
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(accent ? 1.0 : 0.7, t + 0.002);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-    o.connect(f).connect(g).connect(this.metroGain);
+    o.connect(f).connect(g).connect(dest || this.metroGain);
     o.start(t);
     o.stop(t + 0.09);
   };

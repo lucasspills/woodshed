@@ -295,6 +295,40 @@
       return true;
     }
 
+    /* A note scheduled ahead on the audio clock, into its own output (the Reading Test's play-along).
+       It isn't tracked with the player's notes, so pressing the same key doesn't cut it off. */
+    schedule(n, vel, t, dur, dest) {
+      if (!this.ready() || !dest) return null;
+      const c = A.ctx;
+      const x = this.touch(vel);
+      const g = c.createGain();
+      const minG = this.def.minGain == null ? 0.42 : this.def.minGain;
+      g.gain.value = minG + (1 - minG) * x;
+      g.connect(dest);
+      const srcs = [];
+      for (const [band, w] of this.layerMix(x)) {
+        const root = this.nearestRoot(band, n);
+        const s = this._bufs[band] && this._bufs[band][root];
+        if (!s) continue;
+        const src = c.createBufferSource();
+        src.buffer = s.buf;
+        src.playbackRate.value = Math.pow(2, (n - root + s.tune / 100) / 12);
+        let d = g;
+        if (w < 0.999) { const wg = c.createGain(); wg.gain.value = w; wg.connect(g); d = wg; }
+        src.connect(d);
+        src.start(Math.max(t, c.currentTime), s.off);
+        srcs.push(src);
+      }
+      if (!srcs.length) { g.disconnect(); return null; }
+      const end = t + dur;
+      const tau = this.def.releaseTau || 0.09;
+      g.gain.setValueAtTime(g.gain.value, end);
+      g.gain.setTargetAtTime(0, end, tau);
+      for (const s of srcs) { try { s.stop(end + tau * 8); } catch (e) { /* ok */ } }
+      srcs[0].onended = () => { try { g.disconnect(); } catch (e) { /* ok */ } };
+      return { g, srcs };
+    }
+
     release(v, t) {
       const from = this.def.noDamperFrom;
       if (from && v.n >= from) return;             // undamped strings ring out on their own

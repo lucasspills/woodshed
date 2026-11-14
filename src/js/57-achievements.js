@@ -12,6 +12,7 @@
   const recs = () => (s0().recordings || []);
   const roadPassed = () => Object.keys((s0().roadmap || {}).passed || {}).length;
   const ms = () => s0().metroStats || {};
+  const rd = () => WS.reading.st();
 
   /* tier: 1 bronze-ish (sage), 2 silver, 3 gold. xp paid on unlock. */
   const A = [
@@ -46,6 +47,16 @@
     { id: 'all-12', cat: 'Chord Runner', name: 'All 12 keys', desc: 'Pass Shells, both shapes, with all 12 keys in play.', tier: 2, xp: 100, check: () => cnt(L().state('i1-ab').stars[0].s ? 1 : 0, 1) },
     { id: 'speed', cat: 'Chord Runner', name: 'Up to speed', desc: 'Earn star 2 (target tempo) on any level.', tier: 1, xp: 50, check: () => cnt(L().LEVELS.some((d) => L().state(d.id).stars[1].s) ? 1 : 0, 1) },
     { id: 'rounds-100', cat: 'Chord Runner', name: 'Hundred rounds', desc: 'Play 100 rounds.', tier: 2, xp: 100, check: () => cnt(s0().rounds.length, 100) },
+    // Reading
+    { id: 'read-first', cat: 'Reading', name: 'First page', desc: 'Finish a Reading Test.', tier: 1, xp: 25, check: () => cnt(rd().tests.length, 1) },
+    { id: 'read-200', cat: 'Reading', name: 'Level 2 reader', desc: 'Score 200 or more on the Reading Test.', tier: 1, xp: 50, check: () => cnt(Math.min(rd().best || 0, 200), 200) },
+    { id: 'read-300', cat: 'Reading', name: 'Level 3 reader', desc: 'Score 300 or more on the Reading Test.', tier: 2, xp: 100, check: () => cnt(Math.min(rd().best || 0, 300), 300) },
+    { id: 'read-400', cat: 'Reading', name: 'Level 4 reader', desc: 'Score 400 or more on the Reading Test.', tier: 2, xp: 150, check: () => cnt(Math.min(rd().best || 0, 400), 400) },
+    { id: 'read-500', cat: 'Reading', name: 'Level 5 reader', desc: 'Score 500 or more on the Reading Test.', tier: 3, xp: 250, check: () => cnt(Math.min(rd().best || 0, 500), 500) },
+    { id: 'read-100x', cat: 'Reading', name: 'A hundred pages', desc: 'Pass 100 excerpts.', tier: 2, xp: 100, check: () => cnt(rd().passed || 0, 100) },
+    { id: 'read-500x', cat: 'Reading', name: 'Bookworm', desc: 'Pass 500 excerpts.', tier: 3, xp: 300, check: () => cnt(rd().passed || 0, 500) },
+    { id: 'read-perfect', cat: 'Reading', name: 'Clean read', desc: 'Every note right and on the beat in an excerpt.', tier: 1, xp: 50, check: () => cnt(rd().perfect || 0, 1) },
+    { id: 'read-sasr', cat: 'Reading', name: 'Second opinion', desc: 'Enter an SASR score to compare.', tier: 1, xp: 25, check: () => cnt(rd().sasr.length, 1) },
     // Ear
     { id: 'ear-first', cat: 'Ear', name: 'Open ears', desc: 'Pass your first ear level.', tier: 1, xp: 25, check: () => cnt(earPasses(), 1) },
     { id: 'ear-perfect', cat: 'Ear', name: 'Perfect pitch? Perfect round.', desc: '10 out of 10 in any ear game.', tier: 1, xp: 50, check: () => cnt((s0().earRounds || []).some((r) => r.score === r.n) ? 1 : 0, 1) },
@@ -114,7 +125,7 @@
     WS.toast(`Achievement: ${a.name}${a.xp ? ` · +${a.xp} XP` : ''}${more}`, 4200);
     if (WS.audio.ctx) WS.audio.sfx('gold');
   };
-  ['progress', 'round', 'ear', 'log', 'metro', 'metro-trainer-done', 'record', 'roadmap', 'session'].forEach((evt) => WS.bus.on(evt, AC.schedule));
+  ['progress', 'round', 'ear', 'reading', 'readingExcerpt', 'log', 'metro', 'metro-trainer-done', 'record', 'roadmap', 'session'].forEach((evt) => WS.bus.on(evt, AC.schedule));
   AC.boot = () => { quiet = true; AC.check(); };
 
   /* Metronome stats that achievements and insights read */

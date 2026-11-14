@@ -122,9 +122,10 @@
     if (!VIEWS[name]) name = 'tonight';
     if (UI.current === 'play' && name !== 'play' && UI._leavePlay) UI._leavePlay();
     if (UI.current === 'ear' && WS.ear) { WS.ear.stopAudio(); UI._earActive = false; }
+    if (name !== 'reading') UI._readingActive = false;
     UI.current = name;
-    WS.input.qwertyWanted = ['keyboard', 'play', 'ear', 'metronome'].includes(name);
-    WS.input.forceSound = name === 'play' || name === 'ear' || name === 'metronome';
+    WS.input.qwertyWanted = ['keyboard', 'play', 'ear', 'metronome', 'reading'].includes(name);
+    WS.input.forceSound = ['play', 'ear', 'metronome', 'reading'].includes(name);
     WS.input.qwertySustain = name === 'play';
     WS.rig.active = name === 'play';
     const main = WS.$('#view');
@@ -206,9 +207,9 @@
       h('span', { class: 'step-num', 'aria-hidden': 'true', text: '2' }),
       h('div', { class: 'step-body' },
         h('h3', {}, 'Sight-reading ', h('span', { class: 'step-time', text: '7 min' })),
-        h('p', { text: 'Something new from your books. Scan it for 30 seconds, metronome at 50 to 60, and never stop.' }),
+        h('p', { text: 'A Reading Test, or practice excerpts at your level. Look each one over, then never stop. A finished test or 5 practice excerpts ticks this off.' }),
         plan.row ? h('p', { class: 'drill-ref', text: `This week: ${plan.row.reading}` }) : null,
-        h('div', { class: 'step-actions' }, h('button', { type: 'button', class: 'linkish', onclick: () => UI.openDrill('SR') }, 'The SR card'), h('button', { type: 'button', class: 'linkish', onclick: () => { location.hash = '#metronome'; } }, 'Metronome'))),
+        h('div', { class: 'step-actions' }, h('button', { type: 'button', class: 'linkish', onclick: () => { location.hash = '#reading'; } }, 'Open Reading'), h('button', { type: 'button', class: 'linkish', onclick: () => UI.openDrill('SR') }, 'The SR card'))),
       toggle('sight', 'Mark done'));
 
     const score = h('li', { class: `step${doneStep(day.score)}` },
