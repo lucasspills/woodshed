@@ -966,3 +966,48 @@ input.num { width: 5.2rem; padding: 6px 8px; display: inline-block; }
   .rt-weak li { grid-template-columns: minmax(0, 1fr) 90px 70px; }
 }
 @media (max-width: 560px) { .rt-paper { padding: 6px 8px; } }
+
+/* ---------------- Circle of fifths (Play) ---------------- */
+.pill-btn { cursor: pointer; font: inherit; font-size: var(--step-0); }
+.pill-btn:hover { border-color: var(--ridge); color: var(--paper); }
+.pill-btn.on:hover { color: var(--moon-ink); }
+.cof-panel { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 12px 28px; align-items: center; margin-top: 18px; padding: 14px 18px; border-radius: 14px; background: rgba(30, 44, 37, 0.55); border: 1px solid var(--ridge-soft); }
+.cof-panel[hidden] { display: none; }
+.cof-wrap { width: 100%; max-width: 380px; aspect-ratio: 1; justify-self: center; }
+.cof { width: 100%; height: 100%; display: block; overflow: visible; }
+.cof-hub { fill: var(--sky); stroke: var(--ridge-soft); }
+.cof-seg { cursor: pointer; outline: none; }
+.cof-fill { fill: var(--dusk); stroke: var(--sky); stroke-width: 2; transition: fill 120ms, fill-opacity 120ms; }
+.cof-min .cof-fill { fill: #24352C; }
+.cof-seg:hover .cof-fill, .cof-seg:focus-visible .cof-fill { stroke: var(--ridge); }
+.cof-seg.in-key .cof-fill { fill: var(--dusk-2); }
+.cof-min.in-key .cof-fill { fill: #2E4639; }
+.cof-maj.lit .cof-fill { fill: var(--moon); }
+.cof-maj.lit.out .cof-fill { fill: var(--miss); }
+.cof-seg.chord .cof-fill { stroke: var(--gold); stroke-width: 3.5; }
+.cof-label { fill: var(--paper); font-family: var(--hand); font-weight: 700; font-size: 22px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.cof-min .cof-label { font-size: 15px; fill: var(--fog); font-family: var(--ui); }
+.cof-seg.in-key .cof-label { fill: var(--paper); }
+.cof-maj.bright .cof-label { fill: var(--moon-ink); }
+.cof-num { fill: var(--gold); font-family: var(--ui); font-weight: 700; font-size: 11px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; letter-spacing: 0.02em; }
+.cof-maj.bright .cof-num { fill: var(--moon-ink); }
+.cof-seg.tonic .cof-label { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.cof-win-band { fill: none; stroke: var(--moon); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0.85; }
+.cof-win-tonic { fill: var(--gold); }
+.cof-alt { fill: var(--fog); font-size: 10px; text-anchor: middle; font-family: var(--ui); opacity: 0.8; }
+.cof-shape { fill: rgba(163, 177, 138, 0.18); stroke: var(--moon); stroke-width: 2; stroke-linejoin: round; }
+polyline.cof-shape { fill: none; }
+.cof-dot { fill: var(--moon); }
+.cof-dot.out { fill: var(--miss); }
+.cof-dot.bass { stroke: var(--gold); stroke-width: 2.5; }
+.cof-side { min-width: 0; }
+.cof-title { font-size: var(--step-0); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fog); margin: 0 0 6px; }
+.cof-key { font-family: var(--hand); font-weight: 700; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.1; margin: 0; color: var(--paper); }
+.cof-lockmark { display: inline-block; vertical-align: middle; font-family: var(--ui); font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--gold); color: var(--moon-ink); text-transform: uppercase; letter-spacing: 0.06em; }
+.cof-sub { margin: 6px 0 0; min-height: 1.4em; }
+.cof-notes { margin: 8px 0 0; color: var(--paper); min-height: 1.4em; }
+.cof-controls { margin: 12px 0 6px; }
+.cof-controls select { padding: 5px 8px; }
+.cof-help { margin: 6px 0 0; max-width: 46ch; }
+@media (max-width: 860px) { .cof-panel { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .cof-fill { transition: none; } }

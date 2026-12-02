@@ -2,7 +2,7 @@
 
 Woodshed is Lucas's piano practice app: the Piano Roadmap turned into a daily, graded, gamified plan. This file is the hand-off between build sessions. **The source of truth is the GitHub repo `lucasspills/woodshed`**; the app is live at https://lucasspills.github.io/woodshed/ (GitHub Pages, deployed from the root of `main`).
 
-- Current version: **0.6.0**, built 14 Nov 2026
+- Current version: **0.7.0**, built 1 Dec 2026
 - Spec: https://claude.ai/artifact/TkvLt3HvgLwMvznjeEUFAz
 - Research report: https://claude.ai/artifact/JzywSTrUWhy72GXMzHQSEA
 - Roadmap with Drill Library: https://claude.ai/artifact/Jzs5ehfYj11s1ZMvP1yaB6
@@ -11,7 +11,7 @@ Woodshed is Lucas's piano practice app: the Piano Roadmap turned into a daily, g
 
 1. Attach the repo (`lucasspills/woodshed`) and clone it.
 2. Make the change in `src/` (and `tools/` for sounds), add tests.
-3. `python3 build.py && python3 tests/logic.py && python3 tests/smoke.py && python3 tests/play.py && python3 tests/features.py && python3 tests/v05.py && python3 tests/v06.py`, and look at the screenshots in `tests/shots/`.
+3. `python3 build.py && python3 tests/logic.py && python3 tests/smoke.py && python3 tests/play.py && python3 tests/features.py && python3 tests/v05.py && python3 tests/v06.py && python3 tests/v07.py`, and look at the screenshots in `tests/shots/`.
 4. Commit and push to `main`. Pages redeploys in a minute or two; the app picks up the new version the next time it's opened online.
 5. Update this file (also kept in the claude.ai project as `claude/woodshed-build-notes.md`).
 
@@ -75,6 +75,8 @@ Tests serve the repo root over a local web server (`tests/serve.py`) and open `i
 - Debug: `WS.debug.readPlay({miss, wrong, offsetMs, stopFrom, stopBeats})`, `WS.debug.readTempo`.
 - Calibration: Lucas's first SASR was 196 (14 Nov). Compare his entered SASR scores with Woodshed's; re-tune tempos/steps if they drift by ~50 for two weeks.
 
+**Circle of fifths (0.7).** A panel on Play (`72-fifths.js`, `UI.fifthsWheel()`, toggled by the "Circle of fifths" pill, `settings.playCircle`). Outer ring: notes / major keys in fifths order from C at the top; inner ring: relative minors. What you hold lights the outer segments (pedal-held notes a little dimmer), and notes you let go stay lit on a trail that fades (`settings.circleTrail`: off, 3, 8 or 30 s; Clear empties it). A shape inside joins the lit notes in circle order; the bass note gets a gold ring; a recognized chord gets a gold outline on its slot (major-family chords on the outer ring at the root, minor-family on the inner ring). With 3+ notes, `F.rank` scores all 24 keys: every note must be in the key (a minor key also allows its raised 7th, with a small penalty), then tonic ×3, 5th ×1.5, 3rd ×1 (held 1, pedal 0.8, trail notes count 0.6 flat), chord root on the tonic +3, bass on the tonic +2, minor −0.4, last key shown +0.3. The best fit shows as a dashed 7-segment window with numerals (I IV V / ii iii vi / vii°, or the minor-key set) and a gold tonic dot; the side panel names the key, its signature, its relative key and up to 3 other windows that hold the notes, or the closest key and the outside notes. Clicking a segment locks that key (notes outside it turn red); click again or "Unlock key". Out-of-key notes are spelled as on the circle; in-key notes by the key (`F.spell`).
+
 **Practice log, Stats, insights (0.4, made automatic in 0.5).** 0.5 has no manual timer. The first note opens a session and 10 quiet minutes close it (`LG.GAP_END`); gaps over 3 minutes don't count as time, and sessions under 2 minutes aren't kept. Time is filed by area from the screen you're on (`areaMs`), and what you did is collected in `did` (Chord Runner rounds, ear rounds, metronome runs, recordings). `LG.describe` turns that into the summary line. A closed session with 2+ minutes of unlabeled free play sets `ask` and shows a one-tap card (sight-reading, score piece, both, improv, songs by ear, old songs, just playing). The answer relabels the minutes, and reading or score answers tick Tonight. The card waits until a game closes, and it comes back on the next launch if it was never answered. "Done for now" on the session card closes a session right away. Manual logging stays for practice away from the app.
 
 **Original 0.4 log notes:** `56-log.js`. Every note played counts as practice time if the gap is under 20 s, filed by area from the current screen (`state.activity[day] = {sec, notes, areas, hours}`); playback is ignored. Session timer (rail pill, pause, finish → form) and manual logging (`state.log`: minutes, areas, piece, tempo, 1–5 rating, notes). Logging sight-reading or score piece ticks them on Tonight. Day minutes = max(logged, tracked, Chord Runner minutes). Stats screen (route `#stats`, `#progress` aliases to it): six headline numbers, insights, minutes per day (14 days), time by area (30 days), the log (click to edit), tempo progress per Chord Runner level, ear accuracy by degree and quality, metronome timing history, then the old Progress panels under "Chord Runner". `LG.insights()` is a rule list: week vs last week, weekly goal, neglected lane, weakest quality and roots, tempo gains, weakest scale degree, time of day, score-piece gap, ratings, timing tendency, roadmap progress.
@@ -121,6 +123,7 @@ src/js/58-recorder.js MIDI recording, playback, .mid export
 src/js/60-runner.js   Chord Runner engine and drawing
 src/js/65-ear.js      ear games: question makers, playback, grading, XP
 src/js/70-ui.js       Tonight, Games, Play, Progress panels, Keyboard, Settings, level sheet, game overlay
+src/js/72-fifths.js   circle of fifths: key ranking, numerals, the Play panel
 src/js/75-views.js    Roadmap, Metronome, Stats, Ear, Trophies, session timer, recordings panel
 src/js/76-reading.js  Reading screen and the test/practice run
 src/js/90-main.js     boot, routing, service worker, debug hooks
@@ -131,7 +134,8 @@ icons/                app icons
 tools/make_sounds.py  downloads sources (danigb/samples on GitHub, npm) into .cache/ and builds sounds/
 tools/make_icons.py   renders icons/ with headless Chromium
 tests/                logic.py (in-page logic), smoke.py (end to end), play.py (sounds, split, layer, rooms, offline),
-                      features.py (roadmap, metronome, log, ear games, recordings, trophies, phone width), v05.py, v06.py (Reading)
+                      features.py (roadmap, metronome, log, ear games, recordings, trophies, phone width), v05.py, v06.py (Reading),
+                      v07.py (circle of fifths)
 ```
 
 ## Next builds
@@ -161,9 +165,12 @@ Metronome follow-up: ask Lucas which Tempo features he uses most and fill any ga
 - The Kawai's soft layer is boosted about 21 dB to match (the VCSL recordings are quiet), so it may carry a little hiss.
 - Sound levels were matched by measurement, not by ear; trims are easy to adjust in the catalog.
 - Computer-keys mode can drop the third or fourth key of a chord on laptop keyboards.
+- Two older checks fail in the headless test browser on 0.6 code as well as 0.7 (checked 1 Dec 2026): play.py "kawai/rhodes: a loud six-note chord hits the limiter no harder than the grand's" and v06.py "the first-test trophy unlocks". Look into them on the next sound or Reading change.
 - The Ear lane is a placeholder. Reading Test levels stop at 5 (score 599).
 
 ## Changelog
+
+- **0.7.0 (1 Dec 2026):** Circle of fifths on the Play screen: the notes you play light up, a shape joins them, the key they fit shows as a 7-segment window with chord numerals, notes stay lit on a fading trail so melodies count, and clicking a key locks it and marks notes outside it in red.
 
 - **0.6.0 (14 Nov 2026):** Reading: an adaptive sight-reading test on a 100–1900 scale (levels 1–5 built) and a practice mode, on generated excerpts engraved as real black-on-white sheet music with a moving cursor, line-by-line scrolling, metronome and an optional play-along with its own volume. Marks after each take, score history with SASR comparison, weak spots, trophies.
 

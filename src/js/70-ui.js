@@ -718,6 +718,18 @@
     const velOut = h('span', { class: 'pill-stat' }, 'Velocity ', h('strong', { text: '–' }));
     const voicesOut = h('span', { class: 'pill-stat' }, 'Voices ', h('strong', { text: '0' }));
     const todayOut = h('p', { class: 'muted small play-today' });
+    const wheel = UI.fifthsWheel();
+    wheel.hidden = !st.playCircle;
+    const circleBtn = h('button', {
+      type: 'button', class: `pill-stat pill-btn${st.playCircle ? ' on' : ''}`, 'aria-pressed': st.playCircle ? 'true' : 'false',
+      onclick: () => {
+        st.playCircle = !st.playCircle; save();
+        wheel.hidden = !st.playCircle;
+        circleBtn.classList.toggle('on', st.playCircle);
+        circleBtn.setAttribute('aria-pressed', st.playCircle ? 'true' : 'false');
+        paintKb();
+      },
+    }, 'Circle of fifths');
     const vels = new Map();
 
     const paintKb = () => {
@@ -730,6 +742,7 @@
         r.classList.toggle('sus', !on && sus.has(k));
         r.style.opacity = on ? String(0.55 + 0.45 * ((vels.get(k) || 90) / 127)) : '';
       }
+      if (wheel && !wheel.hidden) wheel.update([...held], [...sus]);
       const id = T.identify(I.notes());
       chord.replaceChildren(id ? (id.isChord ? UI.sym(id.label, 'sym-xl') : h('span', { class: 'play-note', text: id.label })) : h('span', { class: 'play-idle', text: 'Play anything' }),
         h('span', { class: 'play-chord-detail', text: id ? id.detail : '' }));
@@ -788,7 +801,8 @@
 
     root.append(h('section', { class: 'play-stage' },
       h('div', { class: 'play-top' }, chord,
-        h('div', { class: 'play-stats' }, pedal, velOut, voicesOut)),
+        h('div', { class: 'play-stats' }, pedal, velOut, voicesOut, circleBtn)),
+      wheel,
       h('div', { class: 'kb-wrap' }, kb),
       inputLine,
       h('div', { class: 'play-sound' }, soundLine, meter, startBtn),

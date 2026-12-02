@@ -63,6 +63,8 @@
           readMetroVol: 0.7,             // Reading: metronome level
           readTempo: 1,                  // Reading practice: tempo scale
           readHands: 'rotate',           // Reading practice: rotate | rh | lh | both
+          playCircle: true,              // Play: show the circle of fifths
+          circleTrail: 3,                // Play: seconds a note stays lit on the circle after you let go (0 = off)
         },
         xp: 0,
         days: {},
